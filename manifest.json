@@ -1,0 +1,12 @@
+{
+  "name": "Alice & Bob Live Location",
+  "short_name": "Live Location",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111c2e",
+  "description": "Private live location sharing for Alice and Bob.",
+  "icons": [
+    {"src":"/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Live Location">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
+    <title>Live Location</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b1220;
+            --panel: #111c2e;
+            --line: #2b3c57;
+            --text: #f2f6fc;
+            --muted: #a6b5c9;
+            --blue: #3285f4;
+            --green: #14a873;
+            --red: #d95757
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
+        }
+
+        button {
+            border: 0;
+            color: #fff;
+            font: inherit;
+            cursor: pointer
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .login {
+            height: 100%;
+            height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px
+        }
+
+        .login-card {
+            width: min(420px, 100%);
+            padding: 30px 24px;
+            text-align: center;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--panel);
+            box-shadow: 0 20px 70px #0006
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            padding: 12px;
+            border-radius: 17px;
+            background: linear-gradient(135deg, var(--blue), var(--green))
+        }
+
+        .logo svg {
+            width: 100%;
+            height: 100%
+        }
+
+        .login h1 {
+            margin: 0 0 8px;
+            font-size: 26px
+        }
+
+        .login p {
+            margin: 0 0 22px;
+            color: var(--muted)
+        }
+
+        .users {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 12px
+        }
+
+        .user {
+            padding: 17px 10px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #17263d;
+            font-weight: 650
+        }
+
+        .user span {
+            display: block;
+            margin-top: 7px
+        }
+
+        .user.alice {
+            color: #9ecbff
+        }
+
+        .user.bob {
+            color: #91efc5
+        }
+
+        .app {
+            height: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .topbar {
+            height: 58px;
+            flex: 0 0 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            padding-top: env(safe-area-inset-top);
+            background: #101b2c;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .identity {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0
+        }
+
+        .brand-pin {
+            width: 28px;
+            height: 28px;
+            padding: 5px;
+            border-radius: 9px;
+            background: var(--blue)
+        }
+
+        .identity strong {
+            font-size: 15px
+        }
+
+        .identity small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #243753
+        }
+
+        .icon-button svg {
+            width: 20px;
+            height: 20px
+        }
+
+        .logout {
+            width: auto;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: #263752;
+            color: #cbd8e9;
+            font-size: 12px
+        }
+
+        .map-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            padding: 8px;
+            background: var(--bg)
+        }
+
+        .map-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #26354a
+        }
+
+        .map {
+            width: 100%;
+            height: 100%;
+            min-height: 0
+        }
+
+        .map-frame.css-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            width: 100vw;
+            height: 100dvh;
+            min-height: 100dvh;
+            border: 0;
+            border-radius: 0
+        }
+
+        .map-frame.css-fullscreen .map {
+            height: 100%;
+            min-height: 100%
+        }
+
+        .map-tools {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            right: max(10px, env(safe-area-inset-right));
+            z-index: 3;
+            display: flex;
+            gap: 7px
+        }
+
+        .map-tools button {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #101b2ddd;
+            box-shadow: 0 4px 15px #0005
+        }
+
+        .map-tools svg {
+            width: 21px;
+            height: 21px
+        }
+
+        .map-tools .mode-toggle {
+            width: auto;
+            min-width: 42px;
+            padding: 0 10px;
+            color: #dbe8f8;
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .pull-indicator {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border: 1px solid #ffffff20;
+            border-radius: 999px;
+            background: #101b2de8;
+            color: #dbe8f8;
+            font-size: 11px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -46px);
+            transition: opacity .18s, transform .18s
+        }
+
+        .pull-indicator.visible {
+            opacity: 1
+        }
+
+        .pull-indicator.refreshing {
+            transform: translate(-50%, 0)
+        }
+
+        .spinner {
+            width: 13px;
+            height: 13px;
+            border: 2px solid #ffffff40;
+            border-top-color: #fff;
+            border-radius: 50%
+        }
+
+        .pull-indicator.refreshing .spinner {
+            animation: spin .7s linear infinite
+        }
+
+        @keyframes spin { to { transform: rotate(360deg) } }
+
+        .status-card {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: max(14px, env(safe-area-inset-bottom));
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid #ffffff20;
+            border-radius: 14px;
+            background: #101b2de8;
+            backdrop-filter: blur(12px);
+            pointer-events: none
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            flex: 0 0 9px;
+            border-radius: 50%;
+            background: #f0b429
+        }
+
+        .status-dot.live {
+            background: #1bd486;
+            box-shadow: 0 0 0 4px #1bd48622
+        }
+
+        .status-dot.error {
+            background: var(--red)
+        }
+
+        .status-copy {
+            min-width: 0;
+            flex: 1
+        }
+
+        .status-copy strong {
+            display: block;
+            font-size: 12px
+        }
+
+        .status-copy span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .status-card button {
+            pointer-events: auto;
+            padding: 7px 9px;
+            border-radius: 8px;
+            background: #263b59;
+            color: #dbe8f8;
+            font-size: 11px
+        }
+
+        .sheet {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            z-index: 2;
+            width: min(245px, calc(100% - 28px));
+            padding: 8px;
+            border: 1px solid #ffffff20;
+            border-radius: 14px;
+            background: #101b2ddd;
+            backdrop-filter: blur(12px)
+        }
+
+        .locate {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 9px;
+            border-radius: 9px;
+            background: transparent;
+            text-align: left;
+            color: #dce8f7;
+            font-size: 12px
+        }
+
+        .locate:hover {
+            background: #ffffff12
+        }
+
+        .locate svg {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px
+        }
+
+        .locate .mini-status {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 10px
+        }
+
+        .locate.alice svg {
+            color: #5fa7ff
+        }
+
+        .locate.bob svg {
+            color: #42d89e
+        }
+
+        .locate.mine svg {
+            color: #fff
+        }
+
+        .message {
+            position: absolute;
+            left: 50%;
+            bottom: 70px;
+            z-index: 4;
+            max-width: calc(100% - 30px);
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: #7d2d3a;
+            color: #fff;
+            font-size: 12px;
+            transform: translateX(-50%);
+            box-shadow: 0 6px 20px #0005
+        }
+
+        .offline {
+            background: #714c1a
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                height: calc(54px + env(safe-area-inset-top));
+                flex-basis: calc(54px + env(safe-area-inset-top));
+                padding-left: 12px;
+                padding-right: 12px
+            }
+
+            .logout {
+                padding: 8px
+            }
+
+            .sheet {
+                left: 9px;
+                top: 9px
+            }
+
+            .map-wrap {
+                padding: 5px
+            }
+
+            .map-frame {
+                border-radius: 13px
+            }
+
+            .status-card {
+                left: 9px;
+                right: 9px
+            }
+
+            .users {
+                grid-template-columns:1fr
+            }
+
+            .login-card {
+                padding: 27px 19px
+            }
+        }
+
+        @media (display-mode: standalone) {
+            .topbar {
+                padding-top: max(10px, env(safe-area-inset-top));
+                height: calc(58px + env(safe-area-inset-top));
+                flex-basis: calc(58px + env(safe-area-inset-top))
+            }
+        }
+
+        .map-frame:fullscreen {
+            border: 0;
+            border-radius: 0
+        }
+
+        .map-frame:fullscreen .map {
+            height: 100%
+        }
+
+        .map-frame:-webkit-full-screen {
+            border: 0;
+            border-radius: 0
+        }
+    </style>
+</head>
+<body>
+<section id="login" class="login">
+    <div class="login-card">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white"
+                 stroke-width="2">
+                <path d="M12 21s7-5.1 7-11A7 7 0 0 0 5 10c0 5.9 7 11 7 11Z"/>
+                <circle cx="12" cy="10" r="2.4"/>
+                <path d="M7 4.5a8 8 0 0 1 10 0M4.5 2a11 11 0 0 1 15 0"/>
+            </svg>
+        </div>
+        <h1>Live Location</h1>
+        <p>Select your profile to continue</p>
+        <div class="users">
+            <button class="user alice" data-user="Alice">🔵<span>Alice</span>
+            </button>
+            <button class="user bob" data-user="Bob">🟢<span>Bob</span></button>
+        </div>
+        <p id="loginMessage" role="status"></p></div>
+</section>
+<section id="app" class="app hidden">
+    <header class="topbar">
+        <div class="identity">
+            <div class="brand-pin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white"
+                     stroke-width="2">
+                    <path d="M12 21s7-5.1 7-11A7 7 0 0 0 5 10c0 5.9 7 11 7 11Z"/>
+                    <circle cx="12" cy="10" r="2.4"/>
+                </svg>
+            </div>
+            <div><strong id="who">Live Location</strong><small id="connection">Connecting…</small>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button id="logout" class="logout">Switch user</button>
+        </div>
+    </header>
+    <main class="map-wrap">
+        <div id="mapFrame" class="map-frame">
+            <div id="map" class="map"></div>
+            <div class="sheet" aria-label="Location controls">
+                <button id="myLocation" class="locate mine"
+                        title="Show my current location">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2">
+                        <circle cx="12" cy="12" r="7"/>
+                        <circle cx="12" cy="12" r="2"/>
+                        <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+                    </svg>
+                    <span>My location</span><span id="myState"
+                                                  class="mini-status">—</span>
+                </button>
+                <button id="aliceLocation" class="locate alice"
+                        title="Show Alice's location">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21s7-5.1 7-11A7 7 0 0 0 5 10c0 5.9 7 11 7 11Z"/>
+                        <circle cx="12" cy="10" r="2.3" fill="#101b2c"/>
+                    </svg>
+                    <span>Alice</span><span id="aliceState" class="mini-status">—</span>
+                </button>
+                <button id="bobLocation" class="locate bob"
+                        title="Show Bob's location">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 21s7-5.1 7-11A7 7 0 0 0 5 10c0 5.9 7 11 7 11Z"/>
+                        <circle cx="12" cy="10" r="2.3" fill="#101b2c"/>
+                    </svg>
+                    <span>Bob</span><span id="bobState"
+                                          class="mini-status">—</span></button>
+            </div>
+            <div class="map-tools">
+                <button id="mapMode" class="mode-toggle" title="Switch to 2D view"
+                        aria-label="Switch to 2D view">3D</button>
+                <button id="enterFullscreen" title="Enter map fullscreen"
+                        aria-label="Enter map fullscreen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2">
+                        <path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/>
+                    </svg>
+                </button>
+                <button id="exitFullscreen" class="hidden"
+                        title="Exit map fullscreen"
+                        aria-label="Exit map fullscreen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2">
+                        <path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="pullIndicator" class="pull-indicator"><span class="spinner"></span><span id="pullText">Pull to refresh</span></div>
+            <div id="message" class="message hidden" role="status"></div>
+            <div class="status-card"><span id="statusDot"
+                                           class="status-dot"></span>
+                <div class="status-copy"><strong id="statusTitle">Starting
+                    location…</strong><span
+                        id="statusDetail">Waiting for GPS</span></div>
+                <button id="retry" class="hidden">Retry</button>
+                <button id="sharing">Stop sharing</button>
+            </div>
+        </div>
+    </main>
+</section>
+<script>
+    const MAPPLS_API_KEY = 'ryaivpjoigogubtjtewrbvuiaclgsojzfcaf';
+    const $ = id => document.getElementById(id), REFRESH_MS = 2500,
+        LOCATION_RETRY_MS = 2500;
+    let token = '', user = '', otherUser = '', map = null, ready = false,
+        watchId = null, retryTimer = null, refreshTimer = null,
+        sendBusy = false, points = {}, markers = {}, currentMarker = null,
+        locationState = 'starting', lastFix = null, cssFullscreen = false,
+        mapMode = '3d', refreshing = false, pullStart = null, pullDistance = 0,
+        pullArmed = false;
+    const icon = (name, current = false) => {
+        const color = current ? '#0f766e' : name === 'Alice' ? '#2878e7' : '#13a36b',
+            label = current ? 'You' : name;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="74" height="48"><rect x="1" y="1" width="72" height="27" rx="8" fill="${color}"/><text x="37" y="19" text-anchor="middle" font-size="13" fill="white">${label}</text><path d="M29 28 37 46 45 28Z" fill="${color}"/></svg>`)
+    };
+
+    function showMessage(text, offline = false) {
+        const el = $('message');
+        el.textContent = text;
+        el.classList.toggle('offline', offline);
+        el.classList.remove('hidden');
+        clearTimeout(showMessage.timer);
+        showMessage.timer = setTimeout(() => el.classList.add('hidden'), 7000)
+    }
+
+    function setLocationState(state, title, detail, retry = false) {
+        locationState = state;
+        $('statusTitle').textContent = title;
+        $('statusDetail').textContent = detail;
+        $('statusDot').className = 'status-dot ' + (state === 'live' ? 'live' : state === 'error' ? 'error' : '');
+        $('retry').classList.toggle('hidden', !retry);
+        $('connection').textContent = state === 'live' ? 'Live tracking' : state === 'error' ? 'Location issue' : 'Connecting…'
+    }
+
+    function ageText(time) {
+        if (!time) return '—';
+        const sec = Math.max(0, Math.round(Date.now() - time * 1000) / 1000);
+        return sec < 10 ? 'now' : sec < 60 ? Math.round(sec) + 's ago' : Math.round(sec / 60) + 'm ago'
+    }
+
+    async function api(path, data) {
+        const r = await fetch(path, {
+            method: data === undefined ? 'GET' : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: 'Bearer ' + token
+            }, ...(data === undefined ? {} : {body: JSON.stringify(data)})
+        });
+        if (!r.ok) throw Error('Server request failed (' + r.status + ')');
+        return r.json()
+    }
+
+    function moveMap(point, zoom = 17) {
+        if (!map) return;
+        const target = {lat: point.lat, lng: point.lng};
+        try {
+            if (typeof map.flyTo === 'function') map.flyTo({
+                center: target,
+                zoom,
+                pitch: mapMode === '3d' ? 55 : 0,
+                duration: 650
+            }); else {
+                map.setCenter(target);
+                if (typeof map.setPitch === 'function') map.setPitch(mapMode === '3d' ? 55 : 0);
+                if (typeof map.setZoom === 'function') map.setZoom(zoom)
+            }
+        } catch (_) {
+            map.setCenter(target);
+            if (typeof map.setPitch === 'function') map.setPitch(mapMode === '3d' ? 55 : 0);
+            if (typeof map.setZoom === 'function') map.setZoom(zoom)
+        }
+    }
+
+    function setCurrentMarker(point, center = false) {
+        if (currentMarker) currentMarker.setPosition(point); else currentMarker = new mappls.Marker({
+            map,
+            position: point,
+            icon: icon(user, true),
+            title: 'My current location'
+        });
+        if (center) moveMap(point)
+    }
+
+    function focusUser(name) {
+        const p = name === user && lastFix ? lastFix : points[name];
+        if (!ready) return showMessage('The map is still loading.');
+        if (!p) return showMessage(name + ' location is unavailable or outdated.');
+        if (name === user) setCurrentMarker({lat: p.lat, lng: p.lng});
+        moveMap(p, 17);
+        showMessage('Showing ' + name + ' location')
+    }
+
+    function updateMini(name, p) {
+        const el = $(name === user ? 'myState' : name.toLowerCase() + 'State');
+        if (!el) return;
+        el.textContent = p ? '±' + Math.round(p.accuracy || 0) + 'm · ' + ageText(p.time) : 'offline'
+    }
+
+    async function refresh() {
+        if (!token || !navigator.onLine || refreshing) return;
+        refreshing = true;
+        try {
+            points = await api('/positions');
+            updateMini('Alice', points.Alice);
+            updateMini('Bob', points.Bob);
+            for (const name of ['Alice', 'Bob']) {
+                const p = points[name];
+                if (p && ready) {
+                    const pos = {lat: p.lat, lng: p.lng};
+                    if (name === user) {
+                        if (!lastFix) setCurrentMarker(pos);
+                        continue
+                    }
+                    if (markers[name]) markers[name].setPosition(pos); else markers[name] = new mappls.Marker({
+                        map,
+                        position: pos,
+                        icon: icon(name),
+                        title: name
+                    })
+                } else if (markers[name]) {
+                    if (typeof markers[name].remove === 'function') markers[name].remove(); else markers[name].setMap(null);
+                    delete markers[name]
+                }
+            }
+        } catch (error) {
+            if (navigator.onLine) showMessage(error.message, true)
+        } finally {
+            refreshing = false
+        }
+    }
+
+    function stopWatch() {
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null
+        }
+    }
+
+    function scheduleLocationRetry() {
+        clearTimeout(retryTimer);
+        if (locationState === 'denied' || document.visibilityState !== 'visible') return;
+        retryTimer = setTimeout(startTracking, LOCATION_RETRY_MS)
+    }
+
+    function handleLocationError(error) {
+        stopWatch();
+        let title = 'GPS unavailable', detail = 'Trying again…', retry = true,
+            denied = false;
+        if (error.code === 1) {
+            title = 'Location permission denied';
+            detail = 'Allow location access in Safari/Chrome settings, then tap Retry';
+            denied = true
+        } else if (error.code === 2) {
+            detail = 'Check that Location Services and GPS are enabled'
+        } else if (error.code === 3) {
+            detail = 'GPS timed out; keep the app open for a clearer fix'
+        }
+        setLocationState('error', title, detail, retry);
+        if (denied) locationState = 'denied';
+        showMessage(detail, true);
+        scheduleLocationRetry()
+    }
+
+    function startTracking() {
+        if (!token || watchId !== null || document.visibilityState !== 'visible') return;
+        if (!window.isSecureContext || !navigator.geolocation) {
+            setLocationState('error', 'Secure location required', 'Open this app over HTTPS (your ngrok URL)');
+            return
+        }
+        clearTimeout(retryTimer);
+        setLocationState('starting', 'Requesting location…', 'Allow location access when prompted');
+        try {
+            watchId = navigator.geolocation.watchPosition(async pos => {
+                lastFix = {
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                    accuracy: pos.coords.accuracy,
+                    time: Date.now() / 1000
+                };
+                if (ready) setCurrentMarker(lastFix);
+                setLocationState('live', 'Location sharing live', 'Accuracy ±' + Math.round(pos.coords.accuracy) + 'm · updated now');
+                updateMini(user, lastFix);
+                if (sendBusy || !navigator.onLine) return;
+                sendBusy = true;
+                try {
+                    await api('/position', {
+                        lat: lastFix.lat,
+                        lng: lastFix.lng,
+                        accuracy: lastFix.accuracy
+                    })
+                } catch (error) {
+                    showMessage('Could not sync location. Retrying when online.', true)
+                } finally {
+                    sendBusy = false
+                }
+            }, handleLocationError, {
+                enableHighAccuracy: true,
+                maximumAge: 10000,
+                timeout: 30000
+            })
+        } catch (error) {
+            handleLocationError({code: 2, message: error.message})
+        }
+    }
+
+    function askForLocation() {
+        if (locationState === 'denied') locationState = 'starting';
+        startTracking()
+    }
+
+    function loadMap() {
+        const script = document.createElement('script');
+        script.src = 'https://sdk.mappls.com/map/sdk/web?v=3.0&access_token=' + encodeURIComponent(MAPPLS_API_KEY);
+        script.onerror = () => showMessage('Map SDK could not load. Check the connection.', true);
+        script.onload = () => {
+            try {
+                map = new mappls.Map('map', {
+                    center: {
+                        lat: 12.9716,
+                        lng: 77.5946
+                    },
+                    zoom: 14,
+                    pitch: 55,
+                    zoomControl: false,
+                    fullscreenControl: false,
+                    geolocationControl: false
+                });
+                map.addListener('load', () => {
+                    ready = true;
+                    applyMapMode(false);
+                    refresh();
+                    setTimeout(resizeMap, 100)
+                })
+            } catch (e) {
+                showMessage(e.message, true)
+            }
+        };
+        document.head.appendChild(script)
+    }
+
+    function resizeMap() {
+        if (!map) return;
+        try {
+            if (typeof map.resize === 'function') map.resize(); else if (typeof map.invalidateSize === 'function') map.invalidateSize()
+        } catch (_) {
+        }
+    }
+
+    function applyMapMode(animate = true) {
+        const is3d = mapMode === '3d';
+        $('mapMode').textContent = is3d ? '3D' : '2D';
+        $('mapMode').title = is3d ? 'Switch to 2D view' : 'Switch to 3D view';
+        $('mapMode').setAttribute('aria-label', $('mapMode').title);
+        if (!map) return;
+        const pitch = is3d ? 55 : 0;
+        try {
+            if (animate && typeof map.easeTo === 'function') map.easeTo({pitch, duration: 500});
+            else if (typeof map.setPitch === 'function') map.setPitch(pitch);
+        } catch (_) {
+            try { if (typeof map.setPitch === 'function') map.setPitch(pitch) } catch (_) {}
+        }
+        setTimeout(resizeMap, animate ? 520 : 80)
+    }
+
+    function showPullIndicator(distance, refreshingNow = false) {
+        const indicator = $('pullIndicator');
+        indicator.classList.toggle('visible', distance > 0 || refreshingNow);
+        indicator.classList.toggle('refreshing', refreshingNow);
+        if (refreshingNow) {
+            $('pullText').textContent = 'Updating…';
+            indicator.style.transform = '';
+        } else {
+            $('pullText').textContent = pullArmed ? 'Release to refresh' : 'Pull to refresh';
+            indicator.style.transform = 'translate(-50%, ' + Math.max(-46, distance - 46) + 'px)';
+        }
+    }
+
+    async function pullRefresh() {
+        if (refreshing) return;
+        showPullIndicator(0, true);
+        resizeMap();
+        await refresh();
+        setTimeout(() => {
+            showPullIndicator(0, false);
+            $('pullIndicator').style.transform = '';
+        }, 350)
+    }
+
+    function handlePullStart(event) {
+        if (refreshing || event.touches.length !== 1 || event.target.closest('button')) return;
+        const touch = event.touches[0], rect = $('mapFrame').getBoundingClientRect();
+        if (touch.clientY - rect.top > 42) return;
+        pullStart = {x: touch.clientX, y: touch.clientY};
+        pullDistance = 0;
+        pullArmed = false
+    }
+
+    function handlePullMove(event) {
+        if (!pullStart || event.touches.length !== 1 || refreshing) return;
+        const touch = event.touches[0], dy = touch.clientY - pullStart.y, dx = Math.abs(touch.clientX - pullStart.x);
+        if (dy <= 0 || dx > 55) return;
+        event.preventDefault();
+        pullDistance = Math.min(82, dy * .55);
+        pullArmed = pullDistance >= 58;
+        showPullIndicator(pullDistance)
+    }
+
+    function handlePullEnd() {
+        if (!pullStart) return;
+        const shouldRefresh = pullArmed;
+        pullStart = null;
+        pullDistance = 0;
+        pullArmed = false;
+        if (shouldRefresh) pullRefresh(); else showPullIndicator(0, false)
+    }
+
+    function setFullscreenUi(full) {
+        $('enterFullscreen').classList.toggle('hidden', full);
+        $('exitFullscreen').classList.toggle('hidden', !full);
+        document.body.classList.toggle('map-fallback-open', full);
+        setTimeout(resizeMap, 100)
+    }
+
+    async function enterFullscreen() {
+        if (document.fullscreenElement === $('mapFrame') || cssFullscreen) return;
+        const frame = $('mapFrame'),
+            native = frame.requestFullscreen || frame.webkitRequestFullscreen;
+        if (native) {
+            try {
+                await native.call(frame);
+                setFullscreenUi(true);
+                return
+            } catch (_) {
+            }
+        }
+        cssFullscreen = true;
+        frame.classList.add('css-fullscreen');
+        setFullscreenUi(true)
+    }
+
+    async function exitFullscreen() {
+        if (document.fullscreenElement === $('mapFrame')) {
+            try {
+                const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                await exit.call(document)
+            } catch (_) {
+            }
+        } else {
+            cssFullscreen = false;
+            $('mapFrame').classList.remove('css-fullscreen');
+            setFullscreenUi(false)
+        }
+    }
+
+    async function chooseUser(selected) {
+        try {
+            user = selected;
+            otherUser = user === 'Alice' ? 'Bob' : 'Alice';
+            token = (await api('/login', {user})).token;
+            $('login').classList.add('hidden');
+            $('app').classList.remove('hidden');
+            $('who').textContent = user;
+            $('connection').textContent = 'Starting…';
+            loadMap();
+            startTracking();
+            refreshTimer = setInterval(refresh, REFRESH_MS)
+        } catch (e) {
+            $('loginMessage').textContent = e.message
+        }
+    }
+
+    document.querySelectorAll('[data-user]').forEach(b => b.onclick = () => chooseUser(b.dataset.user));
+    $('mapMode').onclick = () => {
+        mapMode = mapMode === '3d' ? '2d' : '3d';
+        applyMapMode(true)
+    };
+    $('myLocation').onclick = () => {
+        if (lastFix) return moveMap(lastFix, 17);
+        if (points[user]) return focusUser(user);
+        askForLocation()
+    };
+    $('aliceLocation').onclick = () => focusUser('Alice');
+    $('bobLocation').onclick = () => focusUser('Bob');
+    $('retry').onclick = askForLocation;
+    $('sharing').onclick = async () => {
+        if (watchId !== null) {
+            stopWatch();
+            $('sharing').textContent = 'Resume sharing';
+            setLocationState('starting', 'Sharing paused', 'Your location is no longer being sent');
+            try {
+                await api('/stop', {})
+            } catch (_) {
+            }
+        } else {
+            $('sharing').textContent = 'Stop sharing';
+            askForLocation()
+        }
+    };
+    $('enterFullscreen').onclick = enterFullscreen;
+    $('exitFullscreen').onclick = exitFullscreen;
+    $('mapFrame').addEventListener('touchstart', handlePullStart, {passive: true});
+    $('mapFrame').addEventListener('touchmove', handlePullMove, {passive: false});
+    $('mapFrame').addEventListener('touchend', handlePullEnd, {passive: true});
+    $('mapFrame').addEventListener('touchcancel', handlePullEnd, {passive: true});
+    document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement === $('mapFrame')) setFullscreenUi(true); else if (!cssFullscreen) setFullscreenUi(false)
+    });
+    window.addEventListener('resize', resizeMap);
+    window.addEventListener('orientationchange', () => setTimeout(resizeMap, 300));
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            resizeMap();
+            refresh();
+            if (watchId === null && locationState !== 'denied') startTracking()
+        } else stopWatch()
+    });
+    window.addEventListener('online', () => {
+        setLocationState('starting', 'Back online', 'Resuming live tracking');
+        refresh();
+        startTracking()
+    });
+    window.addEventListener('offline', () => {
+        setLocationState('error', 'No internet connection', 'Location will sync when the connection returns', false)
+    });
+    $('logout').onclick = async () => {
+        stopWatch();
+        clearInterval(refreshTimer);
+        try {
+            await api('/logout', {})
+        } catch (_) {
+        }
+        location.reload()
+    };
+    window.addEventListener('pagehide', () => {
+        stopWatch();
+        if (token) fetch('/stop', {
+            method: 'POST',
+            headers: {Authorization: 'Bearer ' + token},
+            keepalive: true
+        }).catch(() => {
+        })
+    });
+</script>
+</body>
+</html>
